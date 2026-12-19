@@ -563,3 +563,13 @@ body.locked .wa-float { display: none; }
   .wa-float { width: 52px; height: 52px; right: 14px; bottom: 14px; }
   .how-cta .btn { width: 100%; }
 }
+
+/* Her photos are mostly landscape flat-lays (whole dress, sleeves out): show them whole */
+.card-media { aspect-ratio: 4 / 3; }
+.main-img { aspect-ratio: 4 / 3; max-height: none; background: var(--soft); }
+.main-img img { object-fit: contain; }
+.thumbs { grid-auto-columns: 88px; }
+.thumbs button { aspect-ratio: 4 / 3; }
+.cat-img { aspect-ratio: 4 / 3; }
+@media (min-width: 1001px) { .pdp .wrap { grid-template-columns: 1.5fr 1fr; } }
+@media (max-width: 700px) { .thumbs { grid-auto-columns: 68px; } }
