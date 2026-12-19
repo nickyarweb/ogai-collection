@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d2340">
+  <title>Dashboard · OGAI Collection</title>
+  <link rel="icon" href="images/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <!-- Sign in -->
+  <section class="auth" data-view="signin" hidden>
+    <form class="auth-box" data-signin>
+      <img src="images/logo.jpg" alt="" class="auth-logo">
+      <h1>OGAI Dashboard</h1>
+      <p class="muted">Sign in to add products, photos, videos and prices.</p>
+      <label class="field"><span>Email</span><input type="email" name="email" autocomplete="username" required></label>
+      <label class="field"><span>Password</span><input type="password" name="password" autocomplete="current-password" required></label>
+      <p class="err" data-err hidden></p>
+      <button class="btn btn-primary" type="submit">Sign in</button>
+      <button class="link" type="button" data-forgot>Forgot password?</button>
+    </form>
+  </section>
+
+  <!-- New password (after the reset email link) -->
+  <section class="auth" data-view="newpass" hidden>
+    <form class="auth-box" data-newpass>
+      <img src="images/logo.jpg" alt="" class="auth-logo">
+      <h1>Choose a new password</h1>
+      <label class="field"><span>New password (at least 8 characters)</span><input type="password" name="password" minlength="8" autocomplete="new-password" required></label>
+      <p class="err" data-err hidden></p>
+      <button class="btn btn-primary" type="submit">Save password</button>
+    </form>
+  </section>
+
+  <!-- Signed in but not allowed -->
+  <section class="auth" data-view="denied" hidden>
+    <div class="auth-box">
+      <h1>No access</h1>
+      <p class="muted">This account is not set up as an OGAI admin yet. Ask your web designer to add it.</p>
+      <button class="btn" data-signout>Sign out</button>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <div class="app" data-view="app" hidden>
+    <header class="top">
+      <a class="logo" href="index.html" target="_blank" rel="noopener"><img src="images/logo.jpg" alt=""> <span>OGAI <small>Dashboard</small></span></a>
+      <div class="top-actions">
+        <a class="btn btn-sm" href="index.html" target="_blank" rel="noopener">View website</a>
+        <button class="btn btn-sm btn-ghost" data-signout>Sign out</button>
+      </div>
+    </header>
+
+    <div class="demo-banner" data-demo hidden>
+      <b>Demo mode.</b> Changes are saved only in this browser so you can try the dashboard. Once the site is connected, everything you save goes live for all customers.
+      <button class="link" data-reset-demo>Reset demo</button>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="products">Products <span class="count" data-total></span></button>
+      <button role="tab" aria-selected="false" data-tab="settings">Settings</button>
+    </nav>
+
+    <!-- Products -->
+    <main class="panel" data-panel="products">
+      <div class="toolbar">
+        <button class="btn btn-primary" data-new>+ Add product</button>
+        <input type="search" class="search" placeholder="Search products" data-search aria-label="Search products">
+        <select data-filter aria-label="Filter">
+          <option value="">All categories</option>
+        </select>
+      </div>
+      <div class="empty" data-empty hidden>
+        <h2>No products yet</h2>
+        <p class="muted">Add your first product, or start with the products made from your photos.</p>
+        <div class="row"><button class="btn btn-primary" data-new>+ Add product</button> <button class="btn" data-import>Add the starter products</button></div>
+      </div>
+      <ul class="plist" data-list></ul>
+      <p class="hint muted">Tip: use the arrows to change the order products appear on the website.</p>
+    </main>
+
+    <!-- Settings -->
+    <main class="panel" data-panel="settings" hidden>
+      <form class="card" data-settings>
+        <h2>Contact</h2>
+        <label class="field"><span>WhatsApp number <em>with country code, e.g. +93 70 123 4567</em></span>
+          <input name="whatsapp" inputmode="tel" placeholder="+93 ...">
+        </label>
+        <p class="small"><a href="#" target="_blank" rel="noopener" data-wa-test>Test this number in WhatsApp</a></p>
+        <label class="field"><span>Instagram username</span><input name="instagram" placeholder="ogai_collection"></label>
+        <label class="field"><span>Currency <em>e.g. $, €, £ or AFN</em></span><input name="currency" maxlength="5"></label>
+
+        <h2>Website text</h2>
+        <label class="field"><span>Top banner</span><input name="topbar" maxlength="120"></label>
+        <label class="field"><span>Home page title</span><input name="hero_title" maxlength="60"></label>
+        <label class="field"><span>Home page text</span><textarea name="hero_text" rows="2" maxlength="200"></textarea></label>
+        <label class="field"><span>About OGAI</span><textarea name="about_text" rows="4" maxlength="600"></textarea></label>
+        <div class="row"><button class="btn btn-primary" type="submit">Save settings</button></div>
+      </form>
+
+      <form class="card" data-password hidden>
+        <h2>Your password</h2>
+        <label class="field"><span>New password (at least 8 characters)</span><input type="password" name="password" minlength="8" autocomplete="new-password" required></label>
+        <div class="row"><button class="btn" type="submit">Change password</button></div>
+      </form>
+    </main>
+  </div>
+
+  <!-- Product editor -->
+  <div class="sheet" data-sheet aria-hidden="true">
+    <form class="sheet-box" data-editor role="dialog" aria-modal="true" aria-labelledby="ed-title" novalidate>
+      <div class="sheet-head">
+        <button type="button" class="btn btn-sm btn-ghost" data-close>Cancel</button>
+        <h2 id="ed-title">Product</h2>
+        <button type="submit" class="btn btn-sm btn-primary">Save</button>
+      </div>
+      <div class="sheet-body">
+        <div class="field">
+          <span>Photos <em>The first photo is the cover</em></span>
+          <div class="photos" data-photos></div>
+          <label class="drop">
+            <input type="file" accept="image/*" multiple data-add-photos>
+            <b>+ Add photos</b><small>From your phone gallery or computer</small>
+          </label>
+        </div>
+
+        <div class="field">
+          <span>Video <em>optional, under 50 MB (about 1 minute)</em></span>
+          <div class="video-box" data-video-box></div>
+          <label class="drop" data-video-drop>
+            <input type="file" accept="video/*" data-add-video>
+            <b>+ Add a video</b>
+          </label>
+        </div>
+
+        <label class="field"><span>Name</span><input name="name" maxlength="90" placeholder="e.g. Red Dress with Gold Embroidery"></label>
+        <label class="field"><span>Category</span><select name="category" data-cat-select></select></label>
+        <label class="field"><span>Price <em>leave empty to show “Ask for price”</em></span>
+          <span class="money"><b data-cur>$</b><input name="price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ask for price"></span>
+        </label>
+        <label class="field"><span>Description</span><textarea name="description" rows="4" maxlength="800" placeholder="Colour, fabric, embroidery, what is included (shawl, trousers)…"></textarea></label>
+
+        <div class="field">
+          <span>Label</span>
+          <div class="pills">
+            <label><input type="radio" name="tag" value=""> None</label>
+            <label><input type="radio" name="tag" value="new"> New</label>
+            <label><input type="radio" name="tag" value="sold"> Sold out</label>
+          </div>
+        </div>
+
+        <label class="switch"><input type="checkbox" name="active"> <span>Show on the website</span></label>
+
+        <button type="button" class="btn btn-danger" data-delete>Delete this product</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="busy" data-busy hidden><div><span class="spin"></span><p data-busy-text>Saving…</p></div></div>
+  <div class="toast" role="status" data-toast></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

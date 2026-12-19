@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>OGAI Collection</title>
+  <meta name="description" content="Afghan dresses, vests and jewelry from OGAI Collection. Order on WhatsApp.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d2340">
+  <link rel="icon" href="images/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="product">
+  <div data-header></div>
+
+  <main>
+    <section class="pdp" data-pdp><div class="wrap"></div></section>
+
+    <section class="block" data-related-block hidden aria-labelledby="rel-h">
+      <div class="block-head">
+        <h2 id="rel-h">You may also like</h2>
+        <a class="text-link" data-related-link href="shop.html">Shop more</a>
+      </div>
+      <div class="grid" data-related></div>
+    </section>
+    <div style="height:clamp(48px,6vw,88px)"></div>
+  </main>
+
+  <div data-footer></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    OG.ready.then(() => {
+      const esc = OG_ESC, I = OG_ICONS;
+      const id = new URLSearchParams(location.search).get("id");
+      const p = OG.byId(id);
+      const box = document.querySelector("[data-pdp] .wrap");
+      if (!p) {
+        box.style.display = "block";
+        box.innerHTML = `<div class="wish-empty"><h2>This piece isn't available</h2><p>It may have sold out or been taken down.</p><a class="btn btn-ink" href="shop.html">See the collection</a></div>`;
+        return;
+      }
+      document.title = p.name + " · OGAI Collection";
+      if (p.description) document.querySelector('meta[name="description"]').content = p.description;
+
+      const media = (p.images || []).map((src) => ({ type: "img", src }));
+      if (p.video) media.splice(1, 0, { type: "video", src: p.video, poster: p.images[0] });
+      const price = OG.money(p.price);
+      const sold = p.tag === "sold";
+      const cat = OG.catName(p.category);
+
+      box.innerHTML = `
+        <div class="gallery">
+          <div class="main-img" data-main></div>
+          ${media.length > 1 ? `<div class="thumbs" role="group" aria-label="Photos">${media.map((m, i) => `
+            <button data-thumb="${i}" aria-label="${m.type === "video" ? "Play video" : "Photo " + (i + 1)}" aria-current="${i === 0}">
+              <img src="${esc(m.type === "video" ? (m.poster || "") : m.src)}" alt="">
+              ${m.type === "video" ? `<span class="play"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></span>` : ""}
+            </button>`).join("")}</div>` : ""}
+        </div>
+        <div class="pdp-info">
+          <div class="crumbs"><a href="index.html">Home</a> / <a href="shop.html?c=${encodeURIComponent(p.category)}">${esc(cat)}</a></div>
+          ${p.tag === "new" ? `<span class="card-tag">New</span>` : sold ? `<span class="card-tag sold">Sold out</span>` : ""}
+          <h1>${esc(p.name)}</h1>
+          <div class="pdp-price${price ? "" : " ask"}">${price ? esc(price) : "Ask for price on WhatsApp"}</div>
+          ${p.description ? `<p class="pdp-desc">${esc(p.description)}</p>` : ""}
+          <div class="order-stack">
+            ${sold
+              ? `<a class="btn btn-wa btn-block" href="#" data-ask-similar>${I.whatsapp} Ask about similar styles</a>`
+              : `<button class="btn btn-wa btn-block" data-order="${esc(p.id)}">${I.whatsapp} Order on WhatsApp</button>
+                 <div class="order-row">
+                   <button class="btn btn-line" data-add="${esc(p.id)}">Add to order list</button>
+                   <button class="wish-big" data-wish="${esc(p.id)}" aria-pressed="false">${I.heart}<span data-wish-label>Save</span></button>
+                 </div>`}
+            <a class="btn btn-ig btn-block" href="#" data-ask-ig>${I.insta} Ask on Instagram</a>
+          </div>
+          <p class="share-note">Your WhatsApp message is written for you, with a link to this piece. OGAI confirms size, price and delivery with you.</p>
+          <div class="accordion">
+            <details open>
+              <summary>How ordering works</summary>
+              <div class="acc-body">
+                <p>1. Tap “Order on WhatsApp”. A message with this piece opens in WhatsApp.</p>
+                <p>2. Send it, and tell OGAI your size or measurements.</p>
+                <p>3. OGAI replies to confirm the price, colour and delivery.</p>
+              </div>
+            </details>
+            <details>
+              <summary>Size &amp; fit</summary>
+              <div class="acc-body"><p>Ask OGAI on WhatsApp which sizes are available for this piece. You can send your measurements in the same chat.</p></div>
+            </details>
+            <details>
+              <summary>Delivery &amp; payment</summary>
+              <div class="acc-body"><p>Delivery and payment are agreed with OGAI directly on WhatsApp when you order.</p></div>
+            </details>
+          </div>
+        </div>`;
+
+      const main = box.querySelector("[data-main]");
+      function show(i) {
+        const m = media[i];
+        if (!m) { main.innerHTML = ""; return; }
+        main.innerHTML = m.type === "video"
+          ? `<video src="${esc(m.src)}" poster="${esc(m.poster || "")}" controls autoplay muted loop playsinline></video>`
+          : `<img src="${esc(m.src)}" alt="${esc(p.name)}">`;
+        box.querySelectorAll("[data-thumb]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.thumb == i)));
+      }
+      show(0);
+      box.addEventListener("click", (e) => {
+        const t = e.target.closest("[data-thumb]");
+        if (t) show(Number(t.dataset.thumb));
+        if (e.target.closest("[data-ask-similar]")) { e.preventDefault(); OG_SEND("Hello OGAI Collection! I liked this piece, but it is sold out:\n• " + p.name + "\n" + OG.productUrl(p) + "\n\nDo you have something similar?"); }
+        if (e.target.closest("[data-ask-ig]")) {
+          e.preventDefault();
+          const dm = OG.igDm();
+          if (!dm) return OG_TOAST("Instagram link coming soon.");
+          navigator.clipboard?.writeText(OG.orderText(p)).then(() => OG_TOAST("Message copied. Paste it in the Instagram chat.")).catch(() => {});
+          window.open(dm, "_blank", "noopener");
+        }
+      });
+
+      const related = OG.products.filter((x) => x.id !== p.id && x.category === p.category).slice(0, 4);
+      const fill = related.length < 4 ? OG.products.filter((x) => x.id !== p.id && !related.includes(x)).slice(0, 4 - related.length) : [];
+      const rel = [...related, ...fill];
+      if (rel.length) {
+        document.querySelector("[data-related]").innerHTML = rel.map(OG_CARD).join("");
+        document.querySelector("[data-related-link]").href = "shop.html?c=" + encodeURIComponent(p.category);
+        document.querySelector("[data-related-block]").hidden = false;
+      }
+      OG_WISH.refresh();
+    });
+  </script>
+</body>
+</html>
