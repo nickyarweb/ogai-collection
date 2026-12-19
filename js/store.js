@@ -108,7 +108,7 @@
     const price = OG.money(p.price);
     return "Hello OGAI Collection! I would like to order:\n" +
       "• " + p.name + (price ? " (" + price + ")" : "") + "\n" +
-      OG.productUrl(p) + "\n\nIs it available in my size?";
+      OG.productUrl(p);
   };
 
   /* ---------- Admin (dashboard) ---------- */

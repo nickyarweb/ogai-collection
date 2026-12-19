@@ -69,6 +69,10 @@
           <h1>${esc(p.name)}</h1>
           <div class="pdp-price${price ? "" : " ask"}">${price ? esc(price) : "Ask for price on WhatsApp"}</div>
           ${p.description ? `<p class="pdp-desc">${esc(p.description)}</p>` : ""}
+          ${sold ? "" : `<details class="size-box"${OG_SIZE.has() ? " open" : ""}>
+            <summary><span>Your size &amp; measurements</span><small>Optional · sent with your order</small></summary>
+            ${OG_SIZE.formHTML()}
+          </details>`}
           <div class="order-stack">
             ${sold
               ? `<a class="btn btn-wa btn-block" href="#" data-ask-similar>${I.whatsapp} Ask about similar styles</a>`
@@ -91,7 +95,7 @@
             </details>
             <details>
               <summary>Size &amp; fit</summary>
-              <div class="acc-body"><p>Ask OGAI on WhatsApp which sizes are available for this piece. You can send your measurements in the same chat.</p></div>
+              <div class="acc-body"><p>OGAI makes her own clothes, so you can order in your own measurements. Fill in “Your size &amp; measurements” above and they are sent with your order.</p><p>Have a dress that fits you well? Tick the sample box and send photos of it on WhatsApp. <a class="u" href="custom.html#measure">How to measure</a></p></div>
             </details>
             <details>
               <summary>Delivery &amp; payment</summary>

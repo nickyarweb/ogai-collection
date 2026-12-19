@@ -30,7 +30,7 @@
     ["shop.html?c=dresses", "Afghan Dresses", "dresses"],
     ["shop.html?c=vests-coats", "Vests & Coats", "vests-coats"],
     ["shop.html?c=jewelry", "Jewelry", "jewelry"],
-    ["contact.html#how", "How to Order", "how"],
+    ["custom.html", "Made to Measure", "custom"],
     ["contact.html", "Contact", "contact"]
   ];
   const linkHTML = (list) => list.map(([href, label, key]) =>
@@ -66,6 +66,7 @@
           <a href="index.html">Home</a>
           ${linkHTML(navLinks)}
           <a href="wishlist.html"${page === "wishlist" ? ' aria-current="page"' : ""}>Wishlist</a>
+          <a href="contact.html#how">How to Order</a>
         </nav>
         <div class="mm-foot">
           <a class="btn btn-wa btn-block" href="#" data-wa-general>${icons.whatsapp} Chat on WhatsApp</a>
@@ -93,6 +94,7 @@
           <div class="footer-col">
             <h4>Help</h4>
             <ul>
+              <li><a href="custom.html">Made to measure</a></li>
               <li><a href="contact.html#how">How to order</a></li>
               <li><a href="wishlist.html">Your wishlist</a></li>
               <li><a href="contact.html">Contact</a></li>
@@ -191,7 +193,7 @@
       const price = OG.money(p.price);
       return "• " + p.name + (l.qty > 1 ? " × " + l.qty : "") + (price ? " (" + price + " each)" : "") + "\n  " + OG.productUrl(p);
     });
-    return "Hello OGAI Collection! I would like to order:\n" + lines.join("\n") + "\n\nPlease let me know about sizes, total price and delivery.";
+    return "Hello OGAI Collection! I would like to order:\n" + lines.join("\n") + sizeText() + "\n\nPlease let me know the total price and delivery.";
   }
 
   function renderCart() {
@@ -230,7 +232,10 @@
     const total = cart.reduce((n, l) => n + l.qty * Number(OG.byId(l.id).price || 0), 0);
     foot.innerHTML = `
       <div class="row-between subtotal"><span>${allPriced ? "Estimated total" : "Pieces"}</span><span>${allPriced ? esc(OG.money(total)) : cartCount()}</span></div>
-      <small>Sizes, final price and delivery are confirmed with OGAI on WhatsApp.</small>
+      <div class="size-line">${hasSize()
+        ? `✓ Your size is added to the message. <a class="u" href="custom.html#size">Edit</a>`
+        : `Need it in your size? <a class="u" href="custom.html#size">Add your measurements</a>`}</div>
+      <small>Final price and delivery are confirmed with OGAI on WhatsApp.</small>
       <button class="btn btn-wa btn-block" data-send-order>${icons.whatsapp} Send order on WhatsApp</button>`;
   }
 
@@ -276,6 +281,75 @@
   }
   window.OG_WISH = { list: () => [...wish], has: isWished, toggle: toggleWish, refresh: renderWish };
 
+  /* ---------- Size & measurements (saved on this device, added to every order message) ---------- */
+  const SIZE_KEY = "ogai-size-v1";
+  const SIZE_FIELDS = [
+    ["height", "Height"], ["bust", "Bust / chest"], ["waist", "Waist"], ["hips", "Hips"],
+    ["shoulder", "Shoulder width"], ["sleeve", "Sleeve length"], ["armhole", "Upper arm (around)"],
+    ["length", "Dress length (shoulder to hem)"], ["trouser", "Trouser length"]
+  ];
+  const USUAL_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL", "Child (tell us the age in the notes)"];
+  function getSize() { try { return JSON.parse(localStorage.getItem(SIZE_KEY)) || {}; } catch (e) { return {}; } }
+  function setSize(s) { try { localStorage.setItem(SIZE_KEY, JSON.stringify(s)); } catch (e) { /* private mode */ } }
+  const hasSize = (s = getSize()) => Boolean(s.usual || s.sample || s.notes || SIZE_FIELDS.some(([k]) => s[k]));
+
+  function sizeText() {
+    const s = getSize();
+    if (!hasSize(s)) return "";
+    const unit = s.unit === "in" ? "in" : "cm";
+    const lines = [];
+    if (s.usual) lines.push("Usual size: " + s.usual);
+    SIZE_FIELDS.forEach(([k, label]) => { if (s[k]) lines.push(label + ": " + s[k] + " " + unit); });
+    if (s.sample) lines.push("I have a sample dress that fits me well. I will send photos of it and its measurements here.");
+    if (s.notes) lines.push("Notes: " + s.notes);
+    return "\n\nMy size:\n• " + lines.join("\n• ");
+  }
+
+  function sizeFormHTML() {
+    const s = getSize();
+    const unit = s.unit === "in" ? "in" : "cm";
+    return `<div class="size-form" data-size-form>
+      <div class="size-row">
+        <div class="pills" role="radiogroup" aria-label="Units">
+          <label><input type="radio" name="unit" value="cm"${unit === "cm" ? " checked" : ""}> cm</label>
+          <label><input type="radio" name="unit" value="in"${unit === "in" ? " checked" : ""}> inches</label>
+        </div>
+        <label class="field usual"><span class="field-label">Usual size <span class="opt">(optional)</span></span>
+          <select name="usual"><option value="">Choose</option>${USUAL_SIZES.map((u) => `<option${s.usual === u ? " selected" : ""}>${esc(u)}</option>`).join("")}</select>
+        </label>
+      </div>
+      <div class="size-grid">
+        ${SIZE_FIELDS.map(([k, label]) => `<label class="field"><span class="field-label">${esc(label)}</span>
+          <span class="unit-input"><input name="${k}" inputmode="decimal" autocomplete="off" value="${esc(s[k] || "")}"><b data-unit>${unit}</b></span></label>`).join("")}
+      </div>
+      <label class="check"><input type="checkbox" name="sample"${s.sample ? " checked" : ""}> I have a sample dress that fits me well. I'll send photos of it on WhatsApp so OGAI can copy the size.</label>
+      <label class="field"><span class="field-label">Notes <span class="opt">(optional)</span></span>
+        <textarea name="notes" rows="2" placeholder="e.g. longer sleeves, loose fit, for a 6 year old">${esc(s.notes || "")}</textarea></label>
+      <p class="size-saved" data-size-saved${hasSize(s) ? "" : " hidden"}>✓ Saved on this phone. It will be added to your WhatsApp order. <button type="button" class="u" data-size-clear>Clear</button></p>
+    </div>`;
+  }
+
+  function readSizeForm(root) {
+    const s = { unit: (root.querySelector('input[name="unit"]:checked') || {}).value || "cm" };
+    s.usual = root.querySelector('[name="usual"]').value;
+    SIZE_FIELDS.forEach(([k]) => { s[k] = root.querySelector(`[name="${k}"]`).value.trim().slice(0, 12); });
+    s.sample = root.querySelector('[name="sample"]').checked;
+    s.notes = root.querySelector('[name="notes"]').value.trim().slice(0, 300);
+    return s;
+  }
+  function onSizeInput(e) {
+    const root = e.target.closest("[data-size-form]");
+    if (!root) return;
+    const s = readSizeForm(root);
+    setSize(s);
+    $$("[data-unit]", root).forEach((b) => { b.textContent = s.unit; });
+    root.querySelector("[data-size-saved]").hidden = !hasSize(s);
+    document.dispatchEvent(new CustomEvent("og-size-change"));
+  }
+  document.addEventListener("input", onSizeInput);
+  document.addEventListener("change", onSizeInput);
+  window.OG_SIZE = { formHTML: sizeFormHTML, text: sizeText, has: () => hasSize(), get: getSize };
+
   /* ---------- Clicks ---------- */
   document.addEventListener("click", (e) => {
     const t = e.target.closest("button, a");
@@ -289,11 +363,19 @@
     else if (t.matches("[data-qty]")) { const l = cart.find((x) => x.id === t.dataset.qty); if (l) setQty(t.dataset.qty, l.qty + Number(t.dataset.d)); }
     else if (t.matches("[data-remove]")) setQty(t.dataset.remove, 0);
     else if (t.matches("[data-send-order]")) sendMessage(cartMessage());
-    else if (t.matches("[data-order]")) { e.preventDefault(); const p = OG.byId(t.dataset.order); if (p) sendMessage(OG.orderText(p)); }
+    else if (t.matches("[data-order]")) { e.preventDefault(); const p = OG.byId(t.dataset.order); if (p) sendMessage(OG.orderText(p) + (sizeText() || "\n\nIs it available in my size?")); }
+    else if (t.matches("[data-size-clear]")) {
+      localStorage.removeItem(SIZE_KEY);
+      const root = t.closest("[data-size-form]");
+      if (root) root.outerHTML = sizeFormHTML();
+      document.dispatchEvent(new CustomEvent("og-size-change"));
+      toast("Measurements cleared.");
+    }
     else if (t.matches("[data-wa-general]")) { e.preventDefault(); sendMessage("Hello OGAI Collection! I have a question."); }
     else if (t.matches("[data-ig-link]") && !OG.igLink()) { e.preventDefault(); toast("Instagram link coming soon."); }
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeCart(); closeMenu(); } });
+  document.addEventListener("og-size-change", () => renderCart());
 
   /* ---------- Product cards ---------- */
   function cardHTML(p) {

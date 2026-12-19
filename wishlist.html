@@ -57,7 +57,7 @@
         const list = OG_WISH.list().map(OG.byId).filter(Boolean);
         OG_SEND("Hello OGAI Collection! I am interested in these pieces:\n" +
           list.map((p) => "• " + p.name + (OG.money(p.price) ? " (" + OG.money(p.price) + ")" : "") + "\n  " + OG.productUrl(p)).join("\n") +
-          "\n\nAre they available in my size?");
+          (OG_SIZE.text() || "\n\nAre they available in my size?"));
       });
       render();
     });

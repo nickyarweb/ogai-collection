@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Made to Measure · OGAI Collection</title>
+  <meta name="description" content="Order Afghan dresses made in your own measurements, or send a sample dress. Order on WhatsApp with OGAI Collection.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d2340">
+  <link rel="icon" href="images/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="custom">
+  <div data-header></div>
+
+  <main>
+    <div class="page-head">
+      <div class="crumbs"><a href="index.html">Home</a> / Made to Measure</div>
+      <h1>Made to Measure</h1>
+      <p>OGAI makes her own clothes, so you can order a dress in your own measurements. Send your size, or photos of a sample dress that fits you, and OGAI will confirm everything with you on WhatsApp.</p>
+    </div>
+
+    <section class="mtm">
+      <form class="mtm-form" data-custom-form>
+        <div class="mtm-step">
+          <h2><span>1</span> What would you like?</h2>
+          <label class="field"><span class="field-label">Describe it, or name a dress from the shop</span>
+            <textarea name="want" rows="3" placeholder="e.g. The Royal Blue Dress with Gold Embroidery, but with longer sleeves"></textarea>
+          </label>
+          <div class="mtm-picks" data-picks hidden>
+            <span class="field-label">Or pick from your saved pieces</span>
+            <div class="chips" data-pick-list></div>
+          </div>
+        </div>
+
+        <div class="mtm-step" id="size">
+          <h2><span>2</span> Your size &amp; measurements</h2>
+          <p class="muted">Fill in what you know. Everything is optional, and it's saved on this phone for your next order too.</p>
+          <div data-size-slot></div>
+        </div>
+
+        <div class="mtm-step">
+          <h2><span>3</span> Send it to OGAI</h2>
+          <p class="muted">WhatsApp opens with your message written. If you have a sample dress or a photo of a style you like, send the photos in the same chat.</p>
+          <button class="btn btn-wa btn-block" type="submit"><span data-icon="whatsapp"></span> Send on WhatsApp</button>
+        </div>
+      </form>
+
+      <aside class="measure-guide" id="measure" aria-labelledby="guide-h">
+        <h2 id="guide-h">How to measure</h2>
+        <p class="muted">Use a soft tape measure over light clothing. Keep the tape snug, not tight. Ask someone to help if you can.</p>
+        <dl>
+          <dt>Bust / chest</dt><dd>Around the fullest part of your chest, under the arms.</dd>
+          <dt>Waist</dt><dd>Around the narrowest part of your waist.</dd>
+          <dt>Hips</dt><dd>Around the fullest part of your hips, feet together.</dd>
+          <dt>Shoulder width</dt><dd>Across your back, from one shoulder edge to the other.</dd>
+          <dt>Sleeve length</dt><dd>From the shoulder edge down to where you want the sleeve to end.</dd>
+          <dt>Upper arm</dt><dd>Around the widest part of your upper arm.</dd>
+          <dt>Dress length</dt><dd>From the top of the shoulder, next to the neck, down to where you want the hem.</dd>
+          <dt>Trouser length</dt><dd>From your waist down to your ankle.</dd>
+        </dl>
+        <div class="guide-tip">
+          <b>Have a dress that fits you well?</b>
+          <p>Lay it flat and send OGAI photos of it, or measure it the same way. That's often the easiest way to get the right size.</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <div data-footer></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.querySelector("[data-size-slot]").outerHTML = OG_SIZE.formHTML();
+    OG.ready.then(() => {
+      const want = document.querySelector('[name="want"]');
+      const saved = OG_WISH.list().map(OG.byId).filter(Boolean).slice(0, 12);
+      if (saved.length) {
+        document.querySelector("[data-picks]").hidden = false;
+        document.querySelector("[data-pick-list]").innerHTML = saved.map((p) =>
+          `<button type="button" class="chip" data-pick="${OG_ESC(p.id)}" aria-pressed="false">${OG_ESC(p.name)}</button>`).join("");
+      }
+      document.querySelector("[data-pick-list]").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-pick]");
+        if (!b) return;
+        const on = b.getAttribute("aria-pressed") !== "true";
+        b.setAttribute("aria-pressed", String(on));
+      });
+      document.querySelector("[data-custom-form]").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const picked = [...document.querySelectorAll('[data-pick][aria-pressed="true"]')].map((b) => OG.byId(b.dataset.pick)).filter(Boolean);
+        const text = want.value.trim();
+        if (!text && !picked.length) { OG_TOAST("Tell OGAI what you would like first."); want.focus(); return; }
+        let msg = "Hello OGAI Collection! I would like a made-to-measure order:";
+        if (text) msg += "\n" + text;
+        if (picked.length) msg += "\n" + picked.map((p) => "• " + p.name + "\n  " + OG.productUrl(p)).join("\n");
+        msg += OG_SIZE.text() || "\n\nI don't know my measurements yet. Can you help me?";
+        msg += "\n\nPlease let me know the price and how long it takes.";
+        OG_SEND(msg);
+      });
+    });
+  </script>
+</body>
+</html>

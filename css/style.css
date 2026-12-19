@@ -573,3 +573,51 @@ body.locked .wa-float { display: none; }
 .cat-img { aspect-ratio: 4 / 3; }
 @media (min-width: 1001px) { .pdp .wrap { grid-template-columns: 1.5fr 1fr; } }
 @media (max-width: 700px) { .thumbs { grid-auto-columns: 68px; } }
+
+/* ---------- Size & measurements ---------- */
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pills label { position: relative; padding: 8px 16px; border: 1px solid #cfcfcb; border-radius: 999px; font-size: 13px; font-weight: 500; cursor: pointer; background: #fff; }
+.pills input { position: absolute; opacity: 0; pointer-events: none; }
+.pills label:has(input:checked) { background: var(--navy); border-color: var(--navy); color: #fff; }
+.pills label:has(input:focus-visible) { outline: 2px solid var(--rose); outline-offset: 2px; }
+.size-form { display: grid; gap: 14px; }
+.size-row { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; justify-content: space-between; }
+.size-row .usual { min-width: 180px; flex: 1; max-width: 260px; }
+.size-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.size-form .field-label { font-size: 12px; font-weight: 600; }
+.size-form .field input, .size-form .field select, .size-form .field textarea { padding: 10px 12px; font-size: 16px; }
+.unit-input { display: flex; }
+.unit-input input { border-right: 0 !important; min-width: 0; }
+.unit-input b { display: grid; place-items: center; padding: 0 10px; border: 1px solid #cfcfcb; background: var(--soft); font-size: 12px; font-weight: 600; color: var(--muted); }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45; cursor: pointer; }
+.check input { width: 18px; height: 18px; margin-top: 1px; flex: none; accent-color: var(--navy); }
+.size-saved { font-size: 13px; color: var(--wa-dark); }
+.size-saved button { font-size: 13px; color: var(--muted); margin-left: 6px; }
+.size-box { border: 1px solid var(--line); background: #fff; }
+.size-box summary { list-style: none; cursor: pointer; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.size-box summary::-webkit-details-marker { display: none; }
+.size-box summary span { font-weight: 600; font-size: 14px; }
+.size-box summary small { color: var(--muted); font-size: 12px; text-align: right; }
+.size-box summary::after { content: "+"; font-size: 20px; font-weight: 300; }
+.size-box[open] summary::after { content: "−"; }
+.size-box .size-form { padding: 0 16px 16px; }
+.size-line { font-size: 13px; color: var(--ink); background: var(--rose-soft); padding: 10px 12px; }
+
+/* Made to measure page */
+.mtm { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(24px, 4vw, 64px); align-items: start; padding: 0 var(--gutter) clamp(48px, 6vw, 88px); }
+.mtm-form { display: grid; gap: 4px; }
+.mtm-step { border: 1px solid var(--line); padding: clamp(18px, 2.4vw, 28px); display: grid; gap: 14px; }
+.mtm-step h2 { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+.mtm-step h2 span { width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-size: 13px; }
+.mtm-step .field textarea { width: 100%; border: 1px solid #cfcfcb; padding: 12px 14px; font-size: 16px; min-height: 0; }
+.mtm-picks { display: grid; gap: 8px; }
+.mtm-picks .chips { flex-wrap: wrap; padding: 0; }
+.measure-guide { background: var(--rose-soft); padding: clamp(20px, 3vw, 36px); display: grid; gap: 14px; position: sticky; top: calc(var(--header-h) + 16px); }
+.measure-guide h2 { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: 22px; color: var(--navy); }
+.measure-guide dl { margin: 0; display: grid; gap: 10px; }
+.measure-guide dt { font-weight: 600; font-size: 14px; }
+.measure-guide dd { margin: 2px 0 0; color: #4d4048; font-size: 14px; }
+.guide-tip { background: #fff; padding: 14px 16px; display: grid; gap: 4px; font-size: 14px; }
+.guide-tip p { color: var(--muted); }
+@media (max-width: 1000px) { .mtm { grid-template-columns: 1fr; } .measure-guide { position: static; } }
+@media (max-width: 700px) { .size-grid { grid-template-columns: 1fr 1fr; } .mtm { padding-inline: 0; } .mtm-step { border-inline: 0; } }

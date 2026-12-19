@@ -12,7 +12,7 @@ window.OGAI_CONFIG = {
   supabaseUrl: "",       // e.g. "https://abcdefgh.supabase.co"
   supabaseAnonKey: "",   // Project Settings -> API -> "anon public" key
 
-  whatsapp: "",          // country code + number, digits only, e.g. "93700000000"
+  whatsapp: "93777555853", // country code + number, digits only
   instagram: "ogai_collection",
   currency: "$"
 };
