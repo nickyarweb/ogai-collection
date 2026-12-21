@@ -729,3 +729,11 @@ body { font-size: 15px; }
   .hero-slides img { transition: opacity .3s; transform: none !important; }
   .hero-crown, .hero-logo .hl-main, .hero-logo .hl-sub, .hero-ps, .hero-tag, .hero-text, .hero-ctas { animation: none; opacity: 1; }
 }
+
+/* Two category tiles: always fill both halves edge to edge, same height */
+.duo { gap: 4px; }
+.feature { aspect-ratio: auto; max-height: none; width: 100%; height: min(88vh, 54vw); min-height: 420px; }
+.feature-copy h2 { text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+@media (max-width: 700px) {
+  .feature { height: auto; min-height: 0; aspect-ratio: 4 / 4.6; }
+}
