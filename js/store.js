@@ -25,14 +25,16 @@
     });
   }
 
-  let sb = null;
-  async function client() {
-    if (!LIVE) return null;
-    if (!sb) {
-      if (!window.supabase) await loadScript(SUPABASE_JS);
-      sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
+  // One shared connection, even when several parts of the page ask at the same moment
+  let sbPromise = null;
+  function client() {
+    if (!LIVE) return Promise.resolve(null);
+    if (!sbPromise) {
+      sbPromise = (window.supabase ? Promise.resolve() : loadScript(SUPABASE_JS))
+        .then(() => window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey))
+        .catch((e) => { sbPromise = null; throw e; });
     }
-    return sb;
+    return sbPromise;
   }
 
   /* ---------- Demo storage ---------- */
@@ -266,6 +268,10 @@
     // First-time setup: copy the starter products into her empty database
     async importStarter() {
       if (!LIVE) { writeDemo(Object.assign(readDemo(), { products: clone(STARTER) })); return; }
+      const c = await client();
+      const { count, error: countErr } = await c.from("products").select("id", { count: "exact", head: true });
+      if (countErr) throw countErr;
+      if (count > 0) throw new Error("Your products are already there. Pull down or reload the page to see them.");
       const rows = STARTER.map((p) => ({
         name: p.name, category: p.category, price: null, description: p.description,
         images: p.images.slice(), video: null, // site-relative paths, so they work on any domain
