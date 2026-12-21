@@ -33,6 +33,7 @@ create table if not exists public.products (
   category    text not null default 'dresses',
   price       numeric(10, 2) check (price is null or price >= 0),
   description text not null default '',
+  details     jsonb not null default '[]'::jsonb,
   images      text[] not null default '{}',
   video       text,
   tag         text not null default '' check (tag in ('', 'new', 'sold')),
@@ -42,6 +43,8 @@ create table if not exists public.products (
   updated_at  timestamptz not null default now()
 );
 create index if not exists products_sort_idx on public.products (sort_order, created_at desc);
+-- Safe to re-run: adds the details column to an older products table
+alter table public.products add column if not exists details jsonb not null default '[]'::jsonb;
 
 create or replace function public.touch_updated_at()
 returns trigger language plpgsql as $$

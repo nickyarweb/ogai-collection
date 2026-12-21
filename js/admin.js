@@ -177,8 +177,9 @@
   let dirty = false;
 
   function openEditor(p) {
-    draft = p ? JSON.parse(JSON.stringify(p)) : { id: null, name: "", category: CATS[0] ? CATS[0].id : "", price: null, description: "", images: [], video: null, tag: "new", active: true, sort_order: 0 };
+    draft = p ? JSON.parse(JSON.stringify(p)) : { id: null, name: "", category: CATS[0] ? CATS[0].id : "", price: null, description: "", details: [], images: [], video: null, tag: "new", active: true, sort_order: 0 };
     if (!draft.images) draft.images = [];
+    if (!Array.isArray(draft.details)) draft.details = [];
     $("#ed-title").textContent = p ? "Edit product" : "New product";
     form.name.value = draft.name || "";
     form.category.value = draft.category || (CATS[0] && CATS[0].id) || "";
@@ -188,7 +189,7 @@
     form.active.checked = draft.active !== false;
     $("[data-cur]").textContent = currency;
     $("[data-delete]").hidden = !p;
-    renderPhotos(); renderVideo();
+    renderPhotos(); renderVideo(); renderDetails();
     dirty = false;
     sheet.classList.add("open"); sheet.setAttribute("aria-hidden", "false"); document.body.classList.add("locked");
     $(".sheet-body").scrollTop = 0;
@@ -202,6 +203,56 @@
   $("[data-close]").addEventListener("click", () => closeEditor());
   sheet.addEventListener("click", (e) => { if (e.target === sheet) closeEditor(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && sheet.classList.contains("open")) closeEditor(); });
+
+  /* Details: simple "label: value" rows, e.g. Fabric: Velvet */
+  const DETAIL_HINTS = {
+    "Fabric": "e.g. Velvet, chiffon",
+    "Colours": "e.g. Red, green, navy",
+    "Sizes": "e.g. S to XL, or made to measure",
+    "Includes": "e.g. Dress, trousers and shawl",
+    "Embroidery": "e.g. Hand embroidered, gold thread",
+    "Making time": "e.g. 2 to 3 weeks",
+    "Care": "e.g. Dry clean only"
+  };
+  const detailsBox = $("[data-details]");
+  function readDetails() {
+    return $$(".detail-row", detailsBox).map((r) => ({
+      label: $("[data-d-label]", r).value, value: $("[data-d-value]", r).value
+    }));
+  }
+  function renderDetails(focusLast) {
+    const rows = draft.details;
+    detailsBox.innerHTML = rows.length ? rows.map((d, i) => `
+      <div class="detail-row">
+        <input data-d-label maxlength="40" placeholder="Title" value="${esc(d.label || "")}" aria-label="Detail title">
+        <input data-d-value maxlength="200" placeholder="${esc(DETAIL_HINTS[d.label] || "Write the detail")}" value="${esc(d.value || "")}" aria-label="Detail">
+        <span class="detail-tools">
+          <button type="button" data-d-move="${i}" data-d="-1" aria-label="Move up" ${i === 0 ? "disabled" : ""}>↑</button>
+          <button type="button" data-d-move="${i}" data-d="1" aria-label="Move down" ${i === rows.length - 1 ? "disabled" : ""}>↓</button>
+          <button type="button" data-d-del="${i}" aria-label="Remove detail">✕</button>
+        </span>
+      </div>`).join("") : `<p class="details-empty">No details yet. Tap a button below to add one.</p>`;
+    if (focusLast && rows.length) {
+      const last = $$(".detail-row", detailsBox).pop();
+      $(rows[rows.length - 1].label ? "[data-d-value]" : "[data-d-label]", last).focus();
+    }
+  }
+  $$("[data-add-detail]").forEach((b) => b.addEventListener("click", () => {
+    draft.details = readDetails();
+    draft.details.push({ label: b.dataset.addDetail, value: "" });
+    dirty = true; renderDetails(true);
+  }));
+  detailsBox.addEventListener("click", (e) => {
+    const mv = e.target.closest("[data-d-move]");
+    const del = e.target.closest("[data-d-del]");
+    if (!mv && !del) return;
+    draft.details = readDetails();
+    if (mv) {
+      const i = Number(mv.dataset.dMove), j = i + Number(mv.dataset.d);
+      [draft.details[i], draft.details[j]] = [draft.details[j], draft.details[i]];
+    } else draft.details.splice(Number(del.dataset.dDel), 1);
+    dirty = true; renderDetails();
+  });
 
   function renderPhotos() {
     const n = draft.images.length;
@@ -283,6 +334,7 @@
       category: form.category.value,
       price,
       description: form.description.value,
+      details: readDetails(),
       tag: ($('input[name="tag"]:checked', form) || {}).value || "",
       active: form.active.checked
     });

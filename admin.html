@@ -144,7 +144,23 @@
         <label class="field"><span>Price <em>leave empty to show “Ask for price”</em></span>
           <span class="money"><b data-cur>$</b><input name="price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ask for price"></span>
         </label>
-        <label class="field"><span>Description</span><textarea name="description" rows="4" maxlength="800" placeholder="Colour, fabric, embroidery, what is included (shawl, trousers)…"></textarea></label>
+        <label class="field"><span>Description</span><textarea name="description" rows="5" maxlength="2000" placeholder="Tell customers about this piece: the style, the handwork, when to wear it…"></textarea></label>
+
+        <div class="field">
+          <span>Details <em>optional, shown as a list on the product page</em></span>
+          <div class="details-list" data-details></div>
+          <div class="detail-add">
+            <small>Add:</small>
+            <button type="button" data-add-detail="Fabric">Fabric</button>
+            <button type="button" data-add-detail="Colours">Colours</button>
+            <button type="button" data-add-detail="Sizes">Sizes</button>
+            <button type="button" data-add-detail="Includes">Includes</button>
+            <button type="button" data-add-detail="Embroidery">Embroidery</button>
+            <button type="button" data-add-detail="Making time">Making time</button>
+            <button type="button" data-add-detail="Care">Care</button>
+            <button type="button" data-add-detail="">+ Other</button>
+          </div>
+        </div>
 
         <div class="field">
           <span>Label</span>

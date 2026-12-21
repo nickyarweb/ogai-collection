@@ -53,6 +53,7 @@
       const price = OG.money(p.price);
       const sold = p.tag === "sold";
       const cat = OG.catName(p.category);
+      const details = (Array.isArray(p.details) ? p.details : []).filter((d) => d && String(d.value || "").trim());
 
       box.innerHTML = `
         <div class="gallery">
@@ -85,7 +86,13 @@
           </div>
           <p class="share-note">Your WhatsApp message is written for you, with a link to this piece. OGAI confirms size, price and delivery with you.</p>
           <div class="accordion">
-            <details open>
+            ${details.length ? `<details open>
+              <summary>Details</summary>
+              <div class="acc-body"><dl class="pdp-details">${details.map((d) => `
+                <div>${d.label ? `<dt>${esc(d.label)}</dt>` : ""}<dd>${esc(d.value)}</dd></div>`).join("")}
+              </dl></div>
+            </details>` : ""}
+            <details${details.length ? "" : " open"}>
               <summary>How ordering works</summary>
               <div class="acc-body">
                 <p>1. Tap “Order on WhatsApp”. A message with this piece opens in WhatsApp.</p>

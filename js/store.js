@@ -171,6 +171,9 @@
         category: p.category,
         price: p.price === "" || p.price === null || p.price === undefined ? null : Number(p.price),
         description: (p.description || "").trim(),
+        details: (p.details || [])
+          .map((d) => ({ label: String(d.label || "").trim(), value: String(d.value || "").trim() }))
+          .filter((d) => d.value),
         images: p.images || [],
         video: p.video || null,
         tag: p.tag || "",
