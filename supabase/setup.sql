@@ -26,6 +26,9 @@ as $$
 $$;
 grant execute on function public.is_admin() to anon, authenticated;
 
+-- Explicit table access (works even if the project does not auto-expose new tables)
+grant usage on schema public to anon, authenticated;
+
 -- ---------- Products ----------
 create table if not exists public.products (
   id          uuid primary key default gen_random_uuid(),
@@ -124,3 +127,7 @@ create policy "Admins delete media" on storage.objects
 
 -- ---------- Make her an admin (change the email, then run this line) ----------
 -- insert into public.admins (user_id) select id from auth.users where email = 'HER-EMAIL@example.com';
+
+-- ---------- Table access for the website and dashboard (RLS above still decides which rows) ----------
+grant select on public.products, public.store_settings to anon, authenticated;
+grant insert, update, delete on public.products, public.store_settings to authenticated;
