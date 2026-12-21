@@ -13,9 +13,9 @@
   --lapis: #1c2f6e;
   --gold: #b48a45;
 
-  --display: "Archivo", "Arial Black", sans-serif;
-  --logo: "Archivo", "Arial Black", sans-serif;
-  --sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --display: "Cormorant Garamond", "Cormorant", Garamond, Georgia, serif;
+  --logo: "Cormorant Garamond", "Cormorant", Garamond, Georgia, serif;
+  --sans: "Jost", "Segoe UI", system-ui, sans-serif;
 
   --gutter: clamp(16px, 2.2vw, 32px);
   --header-h: 64px;
@@ -627,3 +627,55 @@ body.locked .wa-float { display: none; }
 .guide-tip p { color: var(--muted); }
 @media (max-width: 1000px) { .mtm { grid-template-columns: 1fr; } .measure-guide { position: static; } }
 @media (max-width: 700px) { .size-grid { grid-template-columns: 1fr 1fr; } .mtm { padding-inline: 0; } .mtm-step { border-inline: 0; } }
+
+/* ---------- Elegant type: Cormorant Garamond (headlines) + Jost (text, buttons) ---------- */
+/* Headlines: refined serif, sentence case, lighter weight */
+.hero-copy h1, .block-head h2, .section-head h2, .page-head h1, .feature-copy h2, .touch-head h2,
+.touch-card h3, .pdp-info h1, .prose h2, .contact-form-box h2, .wish-empty h2, .drawer-head h3,
+.how-head h2, .about-copy h2, .contact-card h2, .mtm-step h2, .measure-guide h2, .mobile-menu nav a,
+.cat span, .reel span, .facts b, .step::before {
+  font-family: var(--display); text-transform: none; font-weight: 600; letter-spacing: 0;
+}
+.hero-copy h1 { font-weight: 500; font-size: clamp(46px, 5.6vw, 84px); line-height: 1.02; letter-spacing: -.01em; }
+.hero-copy h1 em, .block-head h2 em { font-style: italic; }
+.block-head h2, .section-head h2 { font-weight: 500; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; }
+.page-head h1 { font-weight: 500; font-size: clamp(38px, 4.4vw, 60px); line-height: 1.05; }
+.feature-copy h2, .touch-head h2, .about-copy h2, .how-head h2 { font-weight: 500; font-size: clamp(34px, 3.8vw, 54px); line-height: 1.05; }
+.prose h2 { font-weight: 500; font-size: clamp(34px, 3.8vw, 52px); line-height: 1.05; }
+.pdp-info h1 { font-weight: 500; font-size: clamp(32px, 3vw, 44px); line-height: 1.1; }
+.contact-card h2 { font-weight: 600; font-size: clamp(28px, 3vw, 40px); line-height: 1.08; }
+.touch-card h3 { font-size: 24px; }
+.contact-form-box h2, .wish-empty h2 { font-size: 32px; font-weight: 500; }
+.drawer-head h3 { font-size: 24px; font-weight: 500; }
+.mtm-step h2 { font-size: 24px; }
+.measure-guide h2 { font-size: 28px; font-weight: 500; }
+.mobile-menu nav a { font-size: 26px; font-weight: 500; }
+.cat span, .reel span { font-size: 22px; font-weight: 500; letter-spacing: .01em; }
+.facts b { font-size: 34px; font-weight: 500; }
+.step::before { font-size: 26px; font-weight: 500; font-style: italic; }
+
+/* Wordmark */
+.brand-name { font-family: var(--logo); font-weight: 600; text-transform: uppercase; letter-spacing: .22em; font-size: 24px; }
+.footer-brand .brand-name { font-size: 24px; }
+.mobile-menu .close-row .brand-name { font-size: 20px; }
+.brand-name .bn-sub { font-family: var(--sans); font-weight: 400; letter-spacing: .3em; }
+.brand-name > .crown { margin-left: calc(1.57em - 11px); }
+
+/* Small caps-style labels stay in the clean sans */
+.btn, .card-tag, .label, .footer-col h4, .quick-add, .wish-big, .newsletter button {
+  font-family: var(--sans); font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
+}
+.btn { font-size: 12px; }
+.card-tag { font-size: 10px; letter-spacing: .12em; }
+.footer-col h4 { font-size: 12px; letter-spacing: .18em; }
+.label { font-size: 12px; letter-spacing: .2em; }
+.card-name { font-family: var(--sans); font-weight: 400; font-size: 14px; letter-spacing: .01em; }
+body { font-size: 15px; }
+
+@media (max-width: 700px) {
+  .brand-name { font-size: 20px; letter-spacing: .18em; }
+  .hero-copy h1 { font-size: 39px; line-height: 1.05; }
+  .block-head h2, .section-head h2 { font-size: 30px; }
+  .feature-copy h2, .touch-head h2, .about-copy h2, .how-head h2 { font-size: 34px; }
+  .page-head h1 { font-size: 38px; }
+}
