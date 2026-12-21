@@ -10,7 +10,7 @@
   const STARTER = window.OGAI_STARTER_PRODUCTS || [];
   const STARTER_SETTINGS = window.OGAI_STARTER_SETTINGS || {};
   const LIVE = Boolean(CFG.supabaseUrl && CFG.supabaseAnonKey);
-  const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
+  const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js";
   const DEMO_KEY = "ogai-demo-v1";
   const BUCKET = "media";
 

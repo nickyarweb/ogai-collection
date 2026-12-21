@@ -9,8 +9,8 @@
 //
 // 2) Fallback contact details, used until she saves her own in the dashboard.
 window.OGAI_CONFIG = {
-  supabaseUrl: "",       // e.g. "https://abcdefgh.supabase.co"
-  supabaseAnonKey: "",   // Project Settings -> API -> "anon public" key
+  supabaseUrl: "https://hpqcqcdevkpgsskfylck.supabase.co",       // e.g. "https://abcdefgh.supabase.co"
+  supabaseAnonKey: "sb_publishable_2XGb-7icBMJahRqzDm7JQw_P3aJW0uQ",   // Project Settings -> API -> "anon public" key
 
   whatsapp: "93777555853", // country code + number, digits only
   instagram: "ogai_collection",
