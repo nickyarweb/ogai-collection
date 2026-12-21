@@ -88,7 +88,14 @@
     return OG;
   })();
 
-  OG.byId = (id) => OG.products.find((p) => String(p.id) === String(id));
+  OG.byId = (id) => {
+    const hit = OG.products.find((p) => String(p.id) === String(id));
+    if (hit) return hit;
+    // Old links used short names (e.g. "magenta-gold-dress"); match them by their first photo
+    const old = STARTER.find((p) => p.id === id);
+    const img = old && old.images && old.images[0];
+    return img ? OG.products.find((p) => (p.images || [])[0] === img) : undefined;
+  };
   OG.catName = (id) => (OG.categories.find((c) => c.id === id) || {}).name || (id ? id.replace(/-/g, " ") : "");
 
   OG.money = (price) => {

@@ -10,25 +10,37 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500;600&family=Noto+Naskh+Arabic:wght@600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261221b">
+  <link rel="stylesheet" href="css/style.css?v=20261221c">
 </head>
 <body data-page="home">
   <div data-header></div>
 
   <main>
-    <section class="hero3">
-      <a class="hp hp-side" href="product.html?id=magenta-gold-dress" aria-label="Magenta Dress with Gold Embroidery"><img src="images/new08.jpg" alt=""></a>
-      <a class="hp hp-main" href="product.html?id=royal-blue-silver-dress" aria-label="Royal Blue Dress with Silver Embroidery"><img src="images/new11.jpg" alt=""></a>
-      <a class="hp hp-side" href="product.html?id=red-gold-dress" aria-label="Red Dress with Gold Embroidery"><img src="images/new02.jpg" alt=""></a>
-      <div class="hero-copy">
-        <h1 data-hero-title>Afghan style, made to celebrate.</h1>
-        <p data-hero-text>Afghan dresses, embroidered vests and jewelry for weddings, Eid, engagements and every special day.</p>
-        <div class="hero-links">
-          <a href="shop.html?tag=new">Shop New Arrivals</a>
-          <a href="shop.html?c=dresses">Shop Dresses</a>
+    <section class="hero3 hero-full" aria-label="OGAI Collection">
+      <div class="hero-slides" aria-hidden="true">
+        <img class="is-on" src="images/new08.jpg" alt="">
+        <img src="images/new11.jpg" alt="" loading="lazy">
+        <img src="images/new02.jpg" alt="" loading="lazy">
+      </div>
+      <div class="hero-center">
+        <svg class="hero-crown" viewBox="0 0 32 14" aria-hidden="true"><path d="M2 13 1 3l7 5 8-7 8 7 7-5-1 10Z" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>
+        <h1 class="hero-logo"><span class="hl-main">OGAI</span><span class="hl-sub">Collection</span></h1>
+        <p class="hero-ps" lang="ps" dir="rtl">اوږۍ</p>
+        <p class="hero-tag" data-hero-title>Afghan style, made to celebrate.</p>
+        <p class="hero-text" data-hero-text>Afghan dresses, embroidered vests and jewelry for weddings, Eid, engagements and every special day.</p>
+        <div class="hero-ctas">
+          <a class="btn hero-btn" href="shop.html">Shop the collection</a>
+          <a class="btn hero-btn hero-btn-ghost" href="custom.html">Made to measure</a>
         </div>
       </div>
+      <div class="hero-dots" role="group" aria-label="Choose photo">
+        <button aria-label="Photo 1" aria-current="true"></button>
+        <button aria-label="Photo 2"></button>
+        <button aria-label="Photo 3"></button>
+      </div>
+      <a class="hero-scroll" href="#shop-start" aria-label="Scroll down"><span></span></a>
     </section>
+    <span id="shop-start"></span>
 
     <section class="cat-row" aria-label="Shop by category">
       <div class="cats">
@@ -106,11 +118,29 @@
 
   <div data-footer></div>
 
-  <script src="js/config.js?v=20261221b"></script>
-  <script src="js/products.js?v=20261221b"></script>
-  <script src="js/store.js?v=20261221b"></script>
-  <script src="js/app.js?v=20261221b"></script>
+  <script src="js/config.js?v=20261221c"></script>
+  <script src="js/products.js?v=20261221c"></script>
+  <script src="js/store.js?v=20261221c"></script>
+  <script src="js/app.js?v=20261221c"></script>
   <script>
+    // Hero: one big photo at a time, softly changing every 6 seconds
+    (function () {
+      const imgs = [...document.querySelectorAll(".hero-slides img")];
+      const dots = [...document.querySelectorAll(".hero-dots button")];
+      if (imgs.length < 2) return;
+      let i = 0, timer = null;
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function go(n) {
+        imgs[i].classList.remove("is-on"); dots[i].removeAttribute("aria-current");
+        i = (n + imgs.length) % imgs.length;
+        imgs[i].classList.add("is-on"); dots[i].setAttribute("aria-current", "true");
+      }
+      function play() { if (!still) { clearInterval(timer); timer = setInterval(() => go(i + 1), 6000); } }
+      dots.forEach((d, n) => d.addEventListener("click", () => { go(n); play(); }));
+      document.addEventListener("visibilitychange", () => { if (document.hidden) clearInterval(timer); else play(); });
+      play();
+    })();
+
     OG.ready.then(() => {
       const s = OG.settings;
       if (s.hero_title) document.querySelector("[data-hero-title]").textContent = s.hero_title;
